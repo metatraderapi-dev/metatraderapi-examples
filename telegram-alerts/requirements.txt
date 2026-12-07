@@ -1,1 +1,1 @@
-metatraderapi>=1.0
+metatraderapi @ git+https://github.com/metatraderapi-dev/metatraderapi-python@main

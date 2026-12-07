@@ -36,7 +36,7 @@ them. Keep `.env` out of version control (it is in `.gitignore`).
 ## Tests
 
 ```bash
-pip install metatraderapi pytest
+pip install "metatraderapi @ git+https://github.com/metatraderapi-dev/metatraderapi-python@main" pytest
 ./run_tests.sh            # or: cd trade-copier && pytest
 ```
 
