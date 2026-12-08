@@ -13,3 +13,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install "metatraderapi>=1.0" pytest
       - run: ./run_tests.sh
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test the tradingview-bridge image (dry run)
+        run: |
+          docker build -t tradingview-bridge tradingview-bridge
+          docker run -d --name bridge -p 8080:8080 -e WEBHOOK_SECRET=ci-secret-0123456789abcdef tradingview-bridge
+          for i in $(seq 1 20); do curl -sf localhost:8080/health && break; sleep 1; done
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          body="{\"secret\":\"ci-secret-0123456789abcdef\",\"time\":\"$now\",\"symbol\":\"EURUSD\",\"action\":\"buy\",\"volume\":0.1}"
+          curl -sf localhost:8080/webhook -d "$body" | grep -q '"dry_run"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/webhook -d '{"secret":"wrong"}')" = 401
+          docker logs bridge
